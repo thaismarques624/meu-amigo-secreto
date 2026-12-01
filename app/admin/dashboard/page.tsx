@@ -1,4 +1,5 @@
  
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   Gift,
@@ -6,6 +7,7 @@ import {
   UserRound,
   Plus,
   LogOut,
+  ChevronRight,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
@@ -68,11 +70,13 @@ export default async function Dashboard({
   return (
     <div className="min-h-screen">
 
+      {/* Cabeçalho */}
       <header className="bg-primary px-6 py-5 text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
 
           <div className="flex items-center gap-3">
             <Gift size={30} aria-hidden="true" />
+
             <span className="text-xl font-bold">
               Meu Amigo Secreto
             </span>
@@ -93,6 +97,7 @@ export default async function Dashboard({
 
       <main className="mx-auto max-w-6xl px-6 py-10">
 
+        {/* Identificação do organizador */}
         <h1 className="text-3xl font-bold text-primary">
           Painel do organizador
         </h1>
@@ -105,6 +110,7 @@ export default async function Dashboard({
           Conectado como: {user.email}
         </p>
 
+        {/* Mensagens de sucesso */}
         {params.success === "created" && (
           <p
             role="status"
@@ -114,6 +120,7 @@ export default async function Dashboard({
           </p>
         )}
 
+        {/* Mensagens de erro */}
         {params.error && (
           <p
             role="alert"
@@ -133,30 +140,50 @@ export default async function Dashboard({
           </p>
         )}
 
+        {/* Indicadores */}
         {!error && (
           <section className="mt-8 grid gap-4 sm:grid-cols-3">
 
             <article className="rounded-2xl border border-gray-200 bg-white p-6">
-              <Users className="mb-3 text-primary" />
+              <Users
+                className="mb-3 text-primary"
+                aria-hidden="true"
+              />
+
               <p className="text-4xl font-bold text-primary">
                 {groupList.length}
               </p>
-              <p className="mt-2 text-lg">Meus grupos</p>
+
+              <p className="mt-2 text-lg">
+                Meus grupos
+              </p>
             </article>
 
             <article className="rounded-2xl border border-gray-200 bg-white p-6">
-              <UserRound className="mb-3 text-primary" />
+              <UserRound
+                className="mb-3 text-primary"
+                aria-hidden="true"
+              />
+
               <p className="text-4xl font-bold text-primary">
                 {totalParticipants}
               </p>
-              <p className="mt-2 text-lg">Participantes</p>
+
+              <p className="mt-2 text-lg">
+                Participantes
+              </p>
             </article>
 
             <article className="rounded-2xl border border-gray-200 bg-white p-6">
-              <Gift className="mb-3 text-secondary" />
+              <Gift
+                className="mb-3 text-secondary"
+                aria-hidden="true"
+              />
+
               <p className="text-4xl font-bold text-primary">
                 {totalDrawn}
               </p>
+
               <p className="mt-2 text-lg">
                 Sorteios realizados
               </p>
@@ -165,6 +192,7 @@ export default async function Dashboard({
           </section>
         )}
 
+        {/* Formulário de criação de grupos */}
         <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
 
           <h2 className="flex items-center gap-2 text-2xl font-bold text-primary">
@@ -205,14 +233,17 @@ export default async function Dashboard({
             </button>
 
           </form>
+
         </section>
 
+        {/* Listagem de grupos */}
         <section className="mt-8">
 
           <h2 className="mb-5 text-2xl font-bold text-primary">
             Meus grupos
           </h2>
 
+          {/* Estado vazio */}
           {!error && groupList.length === 0 && (
             <div className="rounded-2xl border border-dashed border-gray-400 bg-white p-10 text-center">
 
@@ -233,6 +264,7 @@ export default async function Dashboard({
             </div>
           )}
 
+          {/* Cards dos grupos */}
           <div className="grid gap-4 sm:grid-cols-2">
 
             {groupList.map((group) => (
@@ -242,6 +274,7 @@ export default async function Dashboard({
               >
 
                 <div className="flex items-center gap-3">
+
                   <Gift
                     size={30}
                     className="shrink-0 text-secondary"
@@ -251,6 +284,7 @@ export default async function Dashboard({
                   <h3 className="break-words text-xl font-bold text-primary">
                     {group.name}
                   </h3>
+
                 </div>
 
                 <p className="mt-4 text-lg">
@@ -262,12 +296,26 @@ export default async function Dashboard({
                   {statusLabels[group.status] ?? group.status}
                 </p>
 
+                {/* Botão individual de gerenciamento */}
+                <Link
+                  href={`/admin/grupos/${group.id}`}
+                  className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white"
+                >
+                  Gerenciar grupo
+
+                  <ChevronRight
+                    size={20}
+                    aria-hidden="true"
+                  />
+                </Link>
+
               </article>
             ))}
 
           </div>
 
         </section>
+
       </main>
     </div>
   );
