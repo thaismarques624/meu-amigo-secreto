@@ -1,9 +1,13 @@
-import "server-only";
+﻿import "server-only";
 
 import type {
   SmsConfig,
   SmsMode,
 } from "./types";
+
+import {
+  resolveSmsProvider,
+} from "./providers/selection";
 
 const TRIAL_TEMPLATE =
   "sms_event_notifications";
@@ -34,6 +38,11 @@ export function getSmsConfig(): SmsConfig {
 
   const mode: SmsMode = rawMode;
 
+  const provider = resolveSmsProvider(
+    mode,
+    getEnv("SMS_PROVIDER")
+  );
+
   const rawTestMode =
     getEnv("SMS_TEST_MODE");
 
@@ -44,13 +53,29 @@ export function getSmsConfig(): SmsConfig {
     mode,
 
     accountSid:
-      getEnv("TWILIO_ACCOUNT_SID"),
+      provider === "twilio"
+        ? getEnv("TWILIO_ACCOUNT_SID")
+        : null,
 
     authToken:
-      getEnv("TWILIO_AUTH_TOKEN"),
+      provider === "twilio"
+        ? getEnv("TWILIO_AUTH_TOKEN")
+        : null,
 
     from:
-      getEnv("TWILIO_PHONE_NUMBER"),
+      provider === "twilio"
+        ? getEnv("TWILIO_PHONE_NUMBER")
+        : null,
+
+    textbeeApiKey:
+      provider === "textbee"
+        ? getEnv("TEXTBEE_API_KEY")
+        : null,
+
+    textbeeDeviceId:
+      provider === "textbee"
+        ? getEnv("TEXTBEE_DEVICE_ID")
+        : null,
 
     testPhone:
       getEnv("SMS_TEST_PHONE_NUMBER"),
@@ -66,7 +91,7 @@ export function getSmsConfig(): SmsConfig {
       rawTestMode === "true",
   };
 
-  // Mock mode never requires provider credentials.
+  // Mock never requires credentials.
 
   if (mode === "mock") {
     return config;
@@ -99,7 +124,7 @@ export function getSmsConfig(): SmsConfig {
     }
   }
 
-  // Trial mode requires a verified test recipient.
+  // Twilio trial restrictions.
 
   if (mode === "trial") {
     if (!config.testMode) {
@@ -117,7 +142,25 @@ export function getSmsConfig(): SmsConfig {
     }
   }
 
-  // Validate Twilio credentials.
+  // Textbee configuration.
+
+  if (provider === "textbee") {
+    if (!config.textbeeApiKey) {
+      throw new Error(
+        "TEXTBEE_API_KEY_NOT_CONFIGURED"
+      );
+    }
+
+    if (!config.textbeeDeviceId) {
+      throw new Error(
+        "TEXTBEE_DEVICE_ID_NOT_CONFIGURED"
+      );
+    }
+
+    return config;
+  }
+
+  // Twilio configuration.
 
   if (
     !config.accountSid ||
@@ -145,7 +188,7 @@ export function getSmsConfig(): SmsConfig {
     );
   }
 
-  // Validate the isolated test recipient.
+  // Validate isolated test recipient.
 
   if (config.testMode) {
     if (

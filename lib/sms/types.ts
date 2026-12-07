@@ -1,4 +1,4 @@
-export type SmsMode = "mock" | "trial" | "production";
+﻿export type SmsMode = "mock" | "trial" | "production";
 
 export type SmsStatus =
   | "simulated"
@@ -31,6 +31,8 @@ export interface SmsResult {
 }
 
 export interface SmsConfig {
+  textbeeApiKey?: string | null;
+  textbeeDeviceId?: string | null;
   mode: SmsMode;
   accountSid: string | null;
   authToken: string | null;
